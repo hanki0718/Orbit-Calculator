@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orbit Calculator</title>
+  <link rel="stylesheet" href="./app.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand" aria-label="Orbit Calculator">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="26" height="26">
+            <ellipse cx="16" cy="16" rx="13" ry="6.5" fill="none" stroke="#84CC16" stroke-width="2" transform="rotate(-28 16 16)" />
+            <circle cx="16" cy="16" r="4.2" fill="#84CC16" />
+            <circle cx="26.2" cy="10.4" r="2.2" fill="#84CC16" />
+          </svg>
+        </span>
+        <span class="brand-name">Orbit<span class="brand-accent">Calculator</span></span>
+      </div>
+
+      <nav class="mode-switcher" role="tablist" aria-label="Calculator mode">
+        <button type="button" class="mode-btn" role="tab" data-mode="standard">Standard</button>
+        <button type="button" class="mode-btn" role="tab" data-mode="algebra">Algebra</button>
+        <button type="button" class="mode-btn" role="tab" data-mode="calculus">Calculus</button>
+        <button type="button" class="mode-btn" role="tab" data-mode="study">Study</button>
+      </nav>
+
+      <div class="topbar-spacer"></div>
+      <span class="topbar-hint">Exact symbolic math</span>
+    </header>
+
+    <main class="workspace" id="workspace">
+      <section class="calc-pane" id="calcPane" aria-label="Calculator">
+        <div class="controls" id="controls">
+          <div class="control-group mode-controls" id="algebraControls" hidden>
+            <div class="segmented" role="group" aria-label="Algebra operation">
+              <button type="button" class="seg-btn alg-op" data-op="solve">Solve</button>
+              <button type="button" class="seg-btn alg-op" data-op="simplify">Simplify</button>
+              <button type="button" class="seg-btn alg-op" data-op="factor">Factor</button>
+              <button type="button" class="seg-btn alg-op" data-op="expand">Expand</button>
+              <button type="button" class="seg-btn alg-op" data-op="substitute">Substitute</button>
+            </div>
+            <label class="field" id="algVariableWrap">
+              <span class="field-label">Variable</span>
+              <input type="text" id="algVariable" class="field-input short" value="x" maxlength="12" autocomplete="off" spellcheck="false" />
+            </label>
+            <label class="field" id="algReplacementWrap" hidden>
+              <span class="field-label">Replace with</span>
+              <input type="text" id="algReplacement" class="field-input medium" placeholder="y - 1" autocomplete="off" spellcheck="false" />
+            </label>
+          </div>
+
+          <div class="control-group mode-controls" id="calculusControls" hidden>
+            <label class="field">
+              <span class="field-label">Operator</span>
+              <select id="calcOperator" class="field-input select">
+                <option value="derivative">d/dx</option>
+                <option value="integral">∫</option>
+                <option value="limit">lim</option>
+              </select>
+            </label>
+
+            <div class="calc-subgroup" data-calc-group="derivative">
+              <label class="field">
+                <span class="field-label">Order n</span>
+                <input type="number" id="derivOrder" class="field-input short" value="1" min="1" max="10" step="1" />
+              </label>
+              <label class="field">
+                <span class="field-label">Variable</span>
+                <input type="text" id="derivVariable" class="field-input short" value="x" maxlength="12" autocomplete="off" spellcheck="false" />
+              </label>
+            </div>
+
+            <div class="calc-subgroup" data-calc-group="integral" hidden>
+              <label class="field">
+                <span class="field-label">Variable</span>
+                <input type="text" id="intVariable" class="field-input short" value="x" maxlength="12" autocomplete="off" spellcheck="false" />
+              </label>
+              <label class="field">
+                <span class="field-label">Lower</span>
+                <input type="text" id="intLower" class="field-input short" placeholder="empty" autocomplete="off" spellcheck="false" />
+              </label>
+              <label class="field">
+                <span class="field-label">Upper</span>
+                <input type="text" id="intUpper" class="field-input short" placeholder="empty" autocomplete="off" spellcheck="false" />
+              </label>
+            </div>
+
+            <div class="calc-subgroup" data-calc-group="limit" hidden>
+              <label class="field">
+                <span class="field-label">Variable</span>
+                <input type="text" id="limVariable" class="field-input short" value="x" maxlength="12" autocomplete="off" spellcheck="false" />
+              </label>
+              <label class="field">
+                <span class="field-label">Approaches</span>
+                <input type="text" id="limTarget" class="field-input short" placeholder="0 or ∞" autocomplete="off" spellcheck="false" />
+              </label>
+              <label class="field">
+                <span class="field-label">Direction</span>
+                <select id="limDirection" class="field-input select">
+                  <option value="auto">Auto</option>
+                  <option value="+">+</option>
+                  <option value="-">−</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-row">
+          <div class="input-shell">
+            <span class="input-prompt" aria-hidden="true">›</span>
+            <input type="text" id="exprInput" class="expr-input" placeholder="Enter an expression, like 1/(√(9+16) − ∛(8))" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Math input" />
+            <button type="button" id="evaluateBtn" class="evaluate-btn" title="Calculate (Enter)">Calculate</button>
+          </div>
+          <div class="input-echo" id="inputEcho" aria-live="polite"></div>
+        </div>
+
+        <section class="result-card" id="resultCard" aria-live="polite">
+          <div class="result-meta-row">
+            <span class="result-badge" id="resultBadge">Ready</span>
+            <span class="result-badge-sub" id="resultSub"></span>
+            <div class="result-meta-spacer"></div>
+            <span class="result-view-tag" id="resultViewTag">Simplified</span>
+          </div>
+
+          <div class="result-heading" id="resultHeading" hidden></div>
+          <div class="result-display" id="resultDisplay">
+            <p class="result-placeholder">Enter a calculation, then press Calculate.</p>
+          </div>
+          <div class="result-error" id="resultError" hidden></div>
+          <div class="result-foot" id="resultFoot" hidden>
+            <span class="result-exact-label">Exact text</span>
+            <code class="result-exact" id="resultExactText"></code>
+            <span class="result-decimal" id="resultDecimal" hidden></span>
+          </div>
+          <div class="previews" id="previews"></div>
+
+          <div class="steps-block" id="stepsBlock" hidden>
+            <button type="button" class="steps-toggle" id="stepsToggle" aria-expanded="false">
+              <span class="steps-chevron" aria-hidden="true">▸</span>
+              <span id="stepsToggleLabel">Steps</span>
+            </button>
+            <ol class="steps-list" id="stepsList" hidden></ol>
+          </div>
+        </section>
+
+        <section class="keypad" id="keypad" aria-label="Keypad"></section>
+      </section>
+
+      <aside class="history-panel" id="historyPanel" aria-label="History">
+        <div class="history-head">
+          <div class="history-title-row">
+            <h2 class="history-title">History</h2>
+            <button type="button" id="clearHistoryBtn" class="clear-btn">Clear all</button>
+          </div>
+          <div class="history-view-toggle" role="group" aria-label="History result view">
+            <button type="button" class="view-btn" data-view="simplified" aria-pressed="true">Simplified</button>
+            <button type="button" class="view-btn" data-view="raw" aria-pressed="false">Raw</button>
+          </div>
+        </div>
+        <div class="history-list" id="historyList"></div>
+        <div class="history-empty" id="historyEmpty">
+          <div class="history-empty-ring" aria-hidden="true"></div>
+          <p class="history-empty-title">No calculations yet</p>
+          <p class="history-empty-note">Results you calculate appear here with both a Simplified and a Raw snapshot.</p>
+        </div>
+      </aside>
+
+      <div class="drawer-rail" id="drawerRail">
+        <button type="button" id="drawerToggle" class="drawer-toggle" aria-expanded="false" aria-controls="functionDrawer" title="Functions">
+          <span class="drawer-arrow" id="drawerArrow" aria-hidden="true">›</span>
+          <span class="drawer-label">Functions</span>
+        </button>
+        <div class="function-drawer" id="functionDrawer" hidden>
+          <div class="drawer-head">
+            <span class="drawer-title">Functions &amp; constants</span>
+          </div>
+          <div class="function-keys" id="functionKeys"></div>
+        </div>
+      </div>
+
+      <section class="study-pane" id="studyPane" aria-label="Study" hidden></section>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

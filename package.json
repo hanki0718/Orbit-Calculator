@@ -1,0 +1,58 @@
+{
+  "name": "orbit-calculator",
+  "productName": "Orbit Calculator",
+  "version": "1.0.0",
+  "description": "Orbit Calculator: an exact symbolic desktop calculator with Standard, Algebra, and Calculus modes.",
+  "main": "electron/main.js",
+  "author": "Orbit Calculator",
+  "license": "MIT",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build:renderer": "node scripts/build-renderer.js",
+    "start": "npm run build:renderer && electron .",
+    "smoke": "npm run build:renderer && electron . --smoke-test=smoke-out",
+    "dist": "npm run build:renderer && electron-builder --win portable --x64",
+    "build:android": "npm run build:renderer && node scripts/build-android.js",
+    "build": "npm test && npm run dist"
+  },
+  "dependencies": {
+    "katex": "^0.19.1",
+    "nerdamer": "^2.1.0"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "png-to-ico": "^3.0.2"
+  },
+  "build": {
+    "appId": "com.orbitcalculator.app",
+    "productName": "Orbit Calculator",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "dist/renderer/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "Orbit-Calculator-${version}-portable.exe"
+    }
+  }
+}
